@@ -1,12 +1,12 @@
 import express from 'express'
 import cors from 'cors'
-import { postsRoutes } from './routes/posts.js'
+import { recipesRoutes } from './routes/recipes.js'
 import { userRoutes } from './routes/users.js'
 
 const app = express()
 app.use(cors())
 app.use(express.json())
-postsRoutes(app)
+recipesRoutes(app)
 userRoutes(app)
 
 app.get('/', (req, res) => {

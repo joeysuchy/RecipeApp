@@ -1,14 +1,14 @@
 import mongoose from 'mongoose'
 const { Schema } = mongoose
 
-const postSchema = new Schema(
+const recipeSchema = new Schema(
   {
     title: { type: String, required: true },
     author: { type: Schema.Types.ObjectId, ref: 'user', required: true },
-    contents: String,
-    tags: [String],
+    ingredients: { type: [String], default: [] },
+    imageUrl: String,
   },
   { timestamps: true },
 )
 
-export const Post = mongoose.model('post', postSchema)
+export const Recipe = mongoose.model('recipe', recipeSchema)
