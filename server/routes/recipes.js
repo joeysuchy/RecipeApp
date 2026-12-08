@@ -5,6 +5,7 @@ import {
   createRecipe,
   updateRecipe,
   deleteRecipe,
+  likeRecipe,
 } from '../services/recipes.js'
 import { requireAuth } from '../middleware/jwt.js'
 
@@ -35,6 +36,16 @@ export function recipesRoutes(app) {
     try {
       const recipe = await createRecipe(req.auth.sub, req.body)
       return res.status(201).json(recipe)
+    } catch (err) {
+      return res.status(400).json({ error: err.message })
+    }
+  })
+
+  app.post('/api/v1/recipes/:id/like', requireAuth, async (req, res) => {
+    try {
+      const recipe = await likeRecipe(req.auth.sub, req.params.id)
+      if (recipe === null) return res.status(404).end()
+      return res.json(recipe)
     } catch (err) {
       return res.status(400).json({ error: err.message })
     }

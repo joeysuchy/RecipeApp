@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { jwtDecode } from 'jwt-decode'
-import { getRecipe, deleteRecipe } from '../api/recipes.js'
+import { getRecipe, deleteRecipe, likeRecipe } from '../api/recipes.js'
 import { useAuth } from '../contexts/AuthContext.jsx'
 
 export function RecipePage() {
@@ -23,9 +23,19 @@ export function RecipePage() {
     },
   })
 
+  const likeMutation = useMutation({
+    mutationFn: () => likeRecipe(token, id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['recipe', id] })
+      queryClient.invalidateQueries({ queryKey: ['recipes'] })
+    },
+  })
+
   const recipe = recipeQuery.data
   const currentUserId = token ? jwtDecode(token).sub : null
   const isOwner = Boolean(recipe && currentUserId === recipe.author?._id)
+  const likes = recipe?.likes ?? []
+  const hasLiked = Boolean(currentUserId && likes.includes(currentUserId))
 
   return (
     <div style={{ padding: 16 }}>
@@ -69,6 +79,24 @@ export function RecipePage() {
               </em>
             </p>
           )}
+          <p>
+            <b>
+              {likes.length} {likes.length === 1 ? 'like' : 'likes'}
+            </b>{' '}
+            {token ? (
+              <button
+                onClick={() => likeMutation.mutate()}
+                disabled={hasLiked || likeMutation.isPending}
+              >
+                {hasLiked ? 'Liked' : 'Like'}
+              </button>
+            ) : (
+              <span>
+                <Link to="/login">Log in</Link> to like this recipe
+              </span>
+            )}
+          </p>
+          {likeMutation.isError && <p>Could not like the recipe.</p>}
           {isOwner && (
             <button
               onClick={() => deleteMutation.mutate()}

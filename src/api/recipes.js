@@ -47,3 +47,12 @@ export async function deleteRecipe(token, id) {
   })
   if (!res.ok) throw new Error('Failed to delete recipe')
 }
+
+export async function likeRecipe(token, id) {
+  const res = await fetch(`${BASE_URL}/api/v1/recipes/${id}/like`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error('Failed to like recipe')
+  return await res.json()
+}

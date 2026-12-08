@@ -1,6 +1,13 @@
 import { Link } from 'react-router-dom'
 
-export function Recipe({ _id, title, ingredients = [], imageUrl, author }) {
+export function Recipe({
+  _id,
+  title,
+  ingredients = [],
+  imageUrl,
+  author,
+  likes = [],
+}) {
   return (
     <article style={{ marginBottom: 24 }}>
       <h3>
@@ -39,6 +46,11 @@ export function Recipe({ _id, title, ingredients = [], imageUrl, author }) {
           </em>
         </div>
       )}
+      <div style={{ marginTop: 8 }}>
+        <b>
+          {likes.length} {likes.length === 1 ? 'like' : 'likes'}
+        </b>
+      </div>
     </article>
   )
 }
