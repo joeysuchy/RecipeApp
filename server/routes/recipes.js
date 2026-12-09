@@ -8,6 +8,7 @@ import {
   likeRecipe,
 } from '../services/recipes.js'
 import { requireAuth } from '../middleware/jwt.js'
+import { broadcastNewRecipe } from '../socket.js'
 
 export function recipesRoutes(app) {
   app.get('/api/v1/recipes', async (req, res) => {
@@ -35,6 +36,7 @@ export function recipesRoutes(app) {
   app.post('/api/v1/recipes', requireAuth, async (req, res) => {
     try {
       const recipe = await createRecipe(req.auth.sub, req.body)
+      broadcastNewRecipe(recipe, req.auth.username)
       return res.status(201).json(recipe)
     } catch (err) {
       return res.status(400).json({ error: err.message })
